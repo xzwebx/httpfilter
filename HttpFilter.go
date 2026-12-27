@@ -448,6 +448,9 @@ func (p *http) isStringOk(fCfgItem filedCfg, paramValue interface{}, language st
 		return nil
 	}
 
+	// 字符数（rune 数），而非字节数；中文/emoji 场景下 len(s) 会偏大
+	charLen := utf8.RuneCountInString(s)
+
 	for _, item := range rules {
 		rule, ok := item.(map[string]interface{})
 		if !ok {
@@ -464,13 +467,13 @@ func (p *http) isStringOk(fCfgItem filedCfg, paramValue interface{}, language st
 			if ok {
 				for _, value := range exprVal {
 					v, _ := value.([]interface{})
-					if len(s) >= int(math.Floor(v[0].(float64))) && len(s) <= int(math.Floor(v[1].(float64))) {
+					if charLen >= int(math.Floor(v[0].(float64))) && charLen <= int(math.Floor(v[1].(float64))) {
 						isPass = true
 						break
 					}
 				}
 			} else {
-				if len(s) >= int(math.Floor(exprVal[0].(float64))) && len(s) <= int(math.Floor(exprVal[1].(float64))) {
+				if charLen >= int(math.Floor(exprVal[0].(float64))) && charLen <= int(math.Floor(exprVal[1].(float64))) {
 					isPass = true
 				}
 			}
